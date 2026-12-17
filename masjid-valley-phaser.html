@@ -286,7 +286,7 @@
   <div class="panel">
     <h1>🏠 Shaykh Abdullah's House</h1>
     <p>You sit on the guest bench. The shaykh listens. <b>A visit costs one prayer block</b> — choose what matters most.</p>
-    <p class="note">All counsel, judgment and duaa wording comes from Hannah's Drive / AICP sources only. Anything not yet supplied is shown as a clearly marked placeholder — never written from general knowledge.</p>
+    <p class="note">All counsel, judgment and duaa wording comes from Hannah's Drive / AICP sources only — never written from general knowledge.</p>
     <div class="restbar"><button class="bigbtn" id="btnCounselAdvice">Ask for advice</button><button class="bigbtn gold" id="btnCounselFatwa">Ask for a religious judgment</button><button class="bigbtn" id="btnCounselDua">Learn a dhikr or duaa</button><button class="bigbtn gold" id="btnCounselMarriage" style="display:none">Ask for marriage advice</button></div>
     <button class="ghostbtn" id="btnCounselLeave" style="margin-top:12px">Thank him and leave</button>
   </div>
@@ -297,7 +297,7 @@
   <div class="panel">
     <h1 id="seqTitle">Steps</h1>
     <p id="seqStep" class="note"></p>
-    <div class="task"><p id="seqBody" style="font-size:15px;color:var(--ink)"></p></div>
+    <div class="task"><p id="seqBody" style="font-size:15px;color:var(--ink);white-space:pre-line"></p></div>
     <div class="dlgopts" id="seqOpts"></div>
     <button class="ghostbtn" id="btnSeqClose" style="margin-top:12px">Close</button>
   </div>
@@ -374,7 +374,6 @@ const CROPS={
   saffron:{name:"Saffron", emoji:"🌸", seed:20, sell:60, days:3, skill:"Farming", seasons:[0,1,2,3,4,5,6,7,8,9,10,11], seasonName:"all year"},
 };
 /* ---- Phase B data (all fixed & published — no randomness anywhere) ---- */
-const PH="[PLACEHOLDER — awaiting Hannah's Drive/AICP sources]";
 const NEGLECT_PCT=1; /* trust loss after ~1 week of no interaction, % of the 10-heart scale — playtest tuning value (Section 5) */
 const FISH_RIVER=[
   {key:"fish_trout", name:"Trout", emoji:"🐟", months:[0,1,2,3,4], weather:"any",  when:"Muharram–Jumada al-Ula, any weather"},
@@ -628,9 +627,18 @@ function childStage(c){ const age=totalDay()-c.bornDay; if(age<=112) return "bab
 function childStageKey(c){ const st=childStage(c); if(st==="baby") return null; return st+"_"+c.gender; }
 function marriageCandidates8(){ return MARRIAGE_CANDIDATES.filter(k=>G.trust[k]&&G.trust[k].v>=8); }
 /* ---- Phase D part 2: goals, catalogue, Completion of Care, generational change ----
-   The Book of duas holds 7 duas to learn (each counsel visit teaches the next unlearned one;
-   wording stays the PH placeholder until Hannah's sources supply it). */
+   The Book of duas holds 7 duas to learn (each counsel visit teaches the next unlearned one).
+   Wording is verbatim from Hannah's Adhkar Arcade app data (Drive/AICP sources). */
 const DUAS_TOTAL=7;
+const DUAS=[
+  {name:"Bismillahil-ladhi la yadurru", ar:"بِسْمِ اللهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ", tr:"Bismillahil-ladhi la yadurru ma'a-smihi shay'un fil-ardi wa la fis-sama'i, wa huwas-sami'ul-'alim", meaning:"In the name of Allah, the One with Whose Name nothing on Earth or in the sky can harm, and He is the One Who hears and knows."},
+  {name:"Hasbiyallah", ar:"حَسْبِيَ اللهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ", tr:"Hasbiyallahu la ilaha illa huwa, 'alayhi tawakkaltu, wa huwa rabbul-'arshil-'azim", meaning:"Allah is sufficient for me; there is no deity but Him. Upon Him I rely, and He is the Lord of the Mighty Throne."},
+  {name:"SubhanAllahi wa bihamdihi", ar:"سُبْحَانَ اللهِ وَبِحَمْدِهِ", tr:"subhanallah wa bihamdihi", meaning:"Glory be to Allah and praise Him."},
+  {name:"A^udhu bikalimatillah at-tammat", ar:"أَعُوذُ بِكَلِمَاتِ اللهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ", tr:"A'udhu bikalimatillahit-tammati min sharri ma khalaq", meaning:"I seek refuge in the perfect words of Allah from the evil of what He has created."},
+  {name:"Ya Hayyu ya Qayyum", ar:"يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ", tr:"Ya Hayyu Ya Qayyum, bi rahmatika astaghith, aslih li sha'ni kullah, wa la takilni ila nafsi tarfata 'ayn", meaning:"O Ever-Living, O Self-Sustaining: by Your mercy I seek help. Rectify all my affairs, and do not leave me to myself even for the blink of an eye."},
+  {name:"La ilaha illa Allah wahdahu", ar:"لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ", tr:"La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd, wa huwa 'ala kulli shay'in qadir", meaning:"There is no deity but Allah, alone without partner; His is the dominion and His is the praise, and He has power over all things."},
+  {name:"Sayyid al-Istighfar", ar:"اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ", tr:"Allahumma anta rabbi, la ilaha illa anta, khalaqtani wa ana 'abduk, wa ana 'ala 'ahdika wa wa'dika masta-ta't, a'udhu bika min sharri ma sana't, abu'u laka bini'matika 'alayy, wa abu'u bidhanbi, faghfir li, fa innahu la yaghfirudh-dhunuba illa ant", meaning:"O Allah, You are my Lord; there is no deity but You. You created me and I am Your servant. I uphold Your covenant and promise as best I can. I seek refuge in You from the evil of what I have done. I acknowledge Your favor upon me and I acknowledge my sins, so forgive me — for none forgives sins but You."},
+];
 const LEGACY_KEYS=["communityHall","youthSpace","guestHouse","orchard","libraryRoom2","farmersRow","endowmentGarden"];
 function legacyDoneCount(){ return LEGACY_KEYS.filter(k=>G.bundles[k]&&G.bundles[k].done).length; }
 function duasLearnedSlots(){ const s={}; G.duasLearned.forEach(d=>{ if(d.slot) s[d.slot]=true; }); return Object.keys(s).length; }
@@ -774,12 +782,21 @@ const NPC_QUESTS={
   huda:{name:"Tea for the guest house", need:{herb:2}, coins:10, trust:0.5, text:"Huda is settling into the guest house and wants 2 wild herbs for a welcoming tea."},
   yasir:{name:"A melon for the cat", need:{melon:1}, coins:10, trust:0.5, text:"Yasir wants 1 melon to share with the cat — she sleeps on the carpet, and he is very fond of her."},
 };
-/* Study-circle questions (Idris). Wording is a placeholder — questions and answers come only from Hannah's Drive/AICP sources. */
+/* Study circle (Idris) — teach-then-type: Idris teaches, then the player TYPES the answer
+   (no multiple choice for religious knowledge). Matching is forgiving: case, punctuation and
+   transliteration symbols (^, ', ʾ) are ignored. Wording verbatim from Hannah's Drive/AICP sources. */
 const STUDY_QUESTIONS=[
-  {q:"Study-circle question 1 — "+PH, opts:["[PLACEHOLDER — answer A]", "[PLACEHOLDER — answer B]", "[PLACEHOLDER — answer C]"], ok:0},
-  {q:"Study-circle question 2 — "+PH, opts:["[PLACEHOLDER — answer A]", "[PLACEHOLDER — answer B]", "[PLACEHOLDER — answer C]"], ok:1},
-  {q:"Study-circle question 3 — "+PH, opts:["[PLACEHOLDER — answer A]", "[PLACEHOLDER — answer B]", "[PLACEHOLDER — answer C]"], ok:2},
+  {teach:"Allaah is Eternal: He exists without a beginning. Everything else had a beginning; Allaah did not.",
+   ask:"Which attribute means Allaah exists without a beginning?",
+   accept:["eternity","eternal","qidam","al-qidam"]},
+  {teach:"Allaah is Everlasting: He exists without an end. He will never cease to exist.",
+   ask:"Which attribute means Allaah exists without an end?",
+   accept:["everlastingness","everlasting","baqa","al-baqa'"]},
+  {teach:"Allah is One, without any partners. There is nothing like Him.",
+   ask:"Complete at-Tahawiyy's words: 'Allah is One, without any ______.'",
+   accept:["partner","partners","any partners"]},
 ];
+function normAnswer(s){ return (s||"").toLowerCase().replace(/[\^'’ʾ`.,!?;:"“”()\-–—_]/g," ").replace(/\s+/g," ").trim(); }
 const G = {
   started:false, name:"Neighbour", gender:"boy", outfit:0, cat:"amber", catAffection:0,
   day:1, month:0, year:1, hour:prayerTimesFor(0).fajr, energy:100, coins:60,
@@ -983,7 +1000,7 @@ function applySave(d){ if(!d||typeof d!=="object") return false;
   if(d.animals) for(const a in G.animals) if(d.animals[a]&&d.animals[a].friend!==undefined) G.animals[a].friend=d.animals[a].friend;
   if(d.machines) for(const m in G.machines) if(d.machines[m]){ G.machines[m].busy=!!d.machines[m].busy; if(d.machines[m].ready!==undefined)G.machines[m].ready=d.machines[m].ready; }
   if(Array.isArray(d.recipes)) G.recipes=d.recipes;
-  if(Array.isArray(d.duasLearned)) G.duasLearned=d.duasLearned;
+  if(Array.isArray(d.duasLearned)){ G.duasLearned=d.duasLearned; /* heal names from older saves: the Book entry always shows the locked wording for its slot */ G.duasLearned.forEach(en=>{ const dua=DUAS[(en.slot||0)-1]; if(dua) en.name=dua.name; }); }
   if(Array.isArray(d.mailInbox)) G.mailInbox=d.mailInbox;
   ["giftsGiven","talkedToday","milestones","met","forage","boardDone","booksRead"].forEach(k=>{ if(d[k]&&typeof d[k]==="object") G[k]=d[k]; });
   if(d.inv) for(const k in G.inv) if(d.inv[k]!==undefined) G.inv[k]=d.inv[k];
@@ -1942,7 +1959,7 @@ function talkNPC(k){
   if(k==="abu_omar"&&currentAct()>=3){
     if(G.quests.garden_arg===undefined) special.push({t:"Hear about the garden argument",fn:()=>{ G.quests.garden_arg=1; showDlg("The garden argument","🌿","Abu Omar sighs. 'My neighbour and I argue over a strip of garden. Pride is a poor gardener, {n}. The shaykh's counsel settles what pride cannot — ask him, then bring his words back to me.'",[{t:"I will ask the shaykh",fn:closeDlg}]); }});
     else if(G.quests.garden_arg===1) special.push({t:"The shaykh's counsel first…",fn:()=>{ closeDlg(); toast("Ask Shaykh Abdullah for advice about the garden argument first."); }});
-    else if(G.quests.garden_arg===2) special.push({t:"Bring the peace",fn:()=>{ G.quests.garden_arg=3; if(G.trust.abu_omar)G.trust.abu_omar.v=Math.min(10,G.trust.abu_omar.v+1); if(G.trust.umm_layla)G.trust.umm_layla.v=Math.min(10,G.trust.umm_layla.v+1); completeTask("gardenarg"); showDlg("Peace in the garden","🌿","With the shaykh's counsel, Abu Omar and Umm Layla shake hands over the fence. The garden is whole again — and so are they. [PLACEHOLDER — shaykh counsel wording awaits Hannah's Drive/AICP sources.]",[{t:"A good day",fn:closeDlg}]); }});
+    else if(G.quests.garden_arg===2) special.push({t:"Bring the peace",fn:()=>{ G.quests.garden_arg=3; if(G.trust.abu_omar)G.trust.abu_omar.v=Math.min(10,G.trust.abu_omar.v+1); if(G.trust.umm_layla)G.trust.umm_layla.v=Math.min(10,G.trust.umm_layla.v+1); completeTask("gardenarg"); showDlg("Peace in the garden","🌿","With the shaykh's counsel, Abu Omar and Umm Layla shake hands over the fence. The garden is whole again — and so are they. Each gives a little ground, and the fence between their beds becomes a trellis they tend together.",[{t:"A good day",fn:closeDlg}]); }});
   }
   showDlg(info.name+" · trust", info.face, line+"<div class='hearts'>"+hearts(tr.v)+"</div>",[
     {t:"Chat (+trust)",fn:()=>{closeDlg(); toast("💚 "+info.name+" warms to you. Trust "+Math.round(tr.v)+"/10"); updateHUD(); checkMilestone(k,prev); checkMeet(k);}},
@@ -2052,7 +2069,7 @@ function advanceBlock(){
   ding(880); banner("🔔 "+np.n+" — time to pray"); scheduleNPCs(); updateHUD();
 }
 function getAdvice(){
-  if(G.quests.garden_arg===1){ G.quests.garden_arg=2; return "The shaykh listens, then counsels you on settling the garden argument. [PLACEHOLDER — shaykh counsel wording awaits Hannah's Drive/AICP sources.] Take his words back to Abu Omar."; }
+  if(G.quests.garden_arg===1){ G.quests.garden_arg=2; return "The shaykh listens, then counsels you on settling the garden argument. He says: The Prophet ﷺ said: «Do not envy one another, and do not cheat one another, and do not hate one another, and do not turn away from one another. O Worshippers of Allah, be brethrens. The Muslim is a brother to the Muslim and does not do him injustice.» (Narrated by Muslim.) Take his words back to Abu Omar."; }
   if(!G.bundles.wall.done) return "The garden wall first, "+G.name+" — rebuild it and the whole valley draws closer. Stone, clay, lime, coins, wood or wool: any four of six.";
   if(!G.bundles.wudu.done) return "The wudu area and the library, "+G.name+" — water and books, the two things a masjid is built on. Any four of six will do.";
   if(!G.zabihaLearned) return "If you mean to hunt, learn zabiha first, "+G.name+" — the right way, step by step. Ask me for a judgment about it.";
@@ -2087,13 +2104,23 @@ function closeSeq(done){
 }
 document.getElementById("btnCounselAdvice").onclick=()=>{ advanceBlock(); runSequence("Advice from the shaykh",[{b:getAdvice()}],()=>{ completeTask("counsel"); }); };
 document.getElementById("btnCounselFatwa").onclick=()=>{
-  showDlg("Ask for a religious judgment","🏠","What would you like to ask the shaykh about? Every answer comes from Hannah's Drive / AICP sources — anything not yet supplied stays a placeholder.",
-  [{t:"About zabiha (hunting)",fn:()=>{closeDlg(); advanceBlock(); runSequence("Zabiha — the correct way",[{b:"Step 1 — "+PH},{b:"Step 2 — "+PH},{b:"Step 3 — "+PH}],()=>{ G.zabihaLearned=true; completeTask("zabiha"); completeTask("counsel"); toast("📖 The shaykh has taught you zabiha. You may now hunt for food."); updateHUD(); });}},
-   {t:"About a trade",fn:()=>{closeDlg(); advanceBlock(); runSequence("A question of trade",[{b:PH},{b:PH}],()=>{ completeTask("counsel"); });}},
-   {t:"About something else",fn:()=>{closeDlg(); advanceBlock(); runSequence("A question for the shaykh",[{b:PH}],()=>{ completeTask("counsel"); });}},
+  showDlg("Ask for a religious judgment","🏠","What would you like to ask the shaykh about? Every answer comes from Hannah's Drive / AICP sources.",
+  [{t:"About zabiha (hunting)",fn:()=>{closeDlg(); advanceBlock(); runSequence("Zabiha — the correct way",[{b:"An animal that can be held is slaughtered by cutting at the neck; one that cannot be caught is slaughtered however one is able. The two obligatory cuts are the windpipe and the esophagus; the best way cuts those two and the two jugular veins — four in all."},{b:"Slaughter with anything that cuts — a sharp blade — except teeth or claws."},{b:"When slaughtering, it is recommended (mustahabb) to say 'Bismillah,' send salah upon the Prophet ﷺ, face the qiblah, say the takbir, and make du^a' for Allah to accept it."}],()=>{ G.zabihaLearned=true; completeTask("zabiha"); completeTask("counsel"); toast("📖 The shaykh has taught you zabiha. You may now hunt for food."); updateHUD(); });}},
+   {t:"About a trade",fn:()=>{closeDlg(); advanceBlock(); runSequence("A question of trade",[{b:"Whoever wants to sell must first learn how to do so, and learn its conditions. A sale is a proposal from the seller and acceptance by the buyer — and both must know the thing itself, its amount, and its description. It is not valid to sell something unknown, or what one has not seen."},{b:"And take care with gold, silver, and food. The same kind for the same kind must be equal in measure and exchanged on the spot, before you part. And do not sell what you have bought until you have received it into your possession."}],()=>{ completeTask("counsel"); });}},
+   {t:"About something else",fn:()=>{closeDlg(); advanceBlock(); runSequence("A question for the shaykh",[{b:"The shaykh listens, then says: Ask, and if I know the answer from the Book of Allah and the confirmed way of His Messenger, I will tell you. And if I do not know, I will say: I do not know — for that is itself part of knowledge, and no one should speak about the religion by guessing."}],()=>{ completeTask("counsel"); });}},
    {t:"Not now",fn:closeDlg,alt:true}]);
 };
-document.getElementById("btnCounselDua").onclick=()=>{ advanceBlock(); runSequence("Learn a dhikr or duaa",[{b:"The shaykh teaches you a dhikr. "+PH},{b:"He repeats it slowly, so you can learn it by heart. "+PH}],()=>{ const learned={}; G.duasLearned.forEach(d=>{ if(d.slot) learned[d.slot]=true; }); let slot=0; for(let i=1;i<=DUAS_TOTAL;i++){ if(!learned[i]){ slot=i; break; } } if(!slot){ toast("📖 You have learned all "+DUAS_TOTAL+" duas in the Book — the shaykh smiles and tells you to practise them."); updateHUD(); return; } G.duasLearned.push({name:"Dhikr / duaa "+slot+" of "+DUAS_TOTAL+" — "+PH, day:totalDay(), slot:slot}); completeTask("counsel"); checkGoals(); toast("📖 A new entry in your Book of duas ("+slot+" of "+DUAS_TOTAL+", placeholder wording — awaiting Hannah's sources)."); updateHUD(); }); };
+document.getElementById("btnCounselDua").onclick=()=>{
+  advanceBlock();
+  const learned={}; G.duasLearned.forEach(d=>{ if(d.slot) learned[d.slot]=true; });
+  let slot=0; for(let i=1;i<=DUAS_TOTAL;i++){ if(!learned[i]){ slot=i; break; } }
+  if(!slot){ toast("📖 You have learned all "+DUAS_TOTAL+" duas in the Book — the shaykh smiles and tells you to practise them."); updateHUD(); return; }
+  const dua=DUAS[slot-1];
+  runSequence("Learn a dhikr or duaa",[
+    {b:"The shaykh teaches you: "+dua.name+"\n\n"+dua.ar+"\n\n"+dua.tr+"\n\n"+dua.meaning},
+    {b:"He repeats it slowly, so you can learn it by heart."}
+  ],()=>{ G.duasLearned.push({name:dua.name, day:totalDay(), slot:slot}); completeTask("counsel"); checkGoals(); toast("📖 A new entry in your Book of duas ("+slot+" of "+DUAS_TOTAL+"): "+dua.name); updateHUD(); });
+};
 document.getElementById("btnCounselMarriage").onclick=()=>{
   const cands=marriageCandidates8();
   if(!cands.length){ closeCounsel(); return; }
@@ -2107,8 +2134,9 @@ document.getElementById("btnSeqClose").onclick=()=>closeSeq(false);
    Halal path only: trust → counsel → istikhara → family → mahr → nikah → walimah.
    No dating stage, no couple-alone scene before the nikah, no chance anywhere:
    istikhara is a written story beat over days, never a roll. All counsel / scene
-   wording that needs Hannah's sources stays the PH placeholder. A player may
-   never marry — every other system stays fully available either way. */
+   wording is verbatim from Hannah's Drive/AICP sources, branched by the player's
+   gender where the locked text differs. A player may never marry — every other
+   system stays fully available either way. */
 function spouseLine(k){
   const nm=G.name;
   if(isRamadan()) return "Ramadan with you, "+nm+" — the fasts are lighter shared, and the first iftar we cook together is the best of the year.";
@@ -2125,10 +2153,17 @@ function startMarriageCounsel(k){
   if(G.marriage.stage!=="none"&&G.marriage.stage!=="istikhara"){ toast("Your marriage path is already under way."); return; }
   G.marriage.candidate=k;
   advanceBlock();
+  const bride=G.gender==="girl";
   runSequence("Counsel — marriage",[
-    {b:"The shaykh asks about "+NPCINFO[k].name+" — who they are, and how the community knows your character. "+PH},
-    {b:"He asks about readiness and means — your work, your home, and whether you are ready for a household. "+PH},
-    {b:"He advises istikhara. "+PH+" Pray it over the next days; the path will feel opened, or you will be gently guided to wait."},
+    {b:"The shaykh asks about "+NPCINFO[k].name+" — who they are, and how the community knows your character. "+(bride
+      ?"He asks whether the match is a suitable one, and he reminds you: he may look only at your face and your hands — and the two of you are never alone together before the contract."
+      :"He asks whether the match is a suitable one, and he reminds you of the limit: for the purpose of marriage, a man may look only at the face and the hands — and the two are never alone together before the contract.")},
+    {b:"He asks about readiness and means — your work, your home, and whether you are ready for a household. "+(bride
+      ?"Nikah is recommended for the one who needs it and is able. The mahr is your right, and the one who asks for your hand must be able to pay it."
+      :"Nikah is recommended for the one who needs it and is able. The mahr is the wife's right, and it must be ready.")},
+    {b:"He advises istikhara. "+(bride
+      ?"He says: when you are ready, the approach is made to your family and your wali — that is the next step."
+      :"He says: when you are ready, the approach is made to her family and her wali — that is the next step.")+" Pray it over the next days; the path will feel opened, or you will be gently guided to wait."},
   ],()=>{
     G.marriage.stage="istikhara"; G.marriage.istikharaDay=totalDay();
     completeTask("counselmarriage"); completeTask("counsel");
@@ -2141,15 +2176,21 @@ function checkIstikhara(){
   if(totalDay()<G.marriage.istikharaDay+2) return;
   G.marriage.stage="opened"; G.marriage.istikharaOutcome="opened";
   completeTask("istikhara");
-  showDlg("Istikhara","🕌","Over the next days you pray istikhara. The path feels opened — the candidate's family welcomes an approach. "+PH+"<br><br>Trust can keep growing while you wait; waiting is never a failure.",[{t:"Visit the family",fn:()=>{closeDlg(); familyMeeting();}},{t:"Not yet",fn:closeDlg,alt:true}]);
+  showDlg("The days pass","🕌",(G.gender==="girl"
+    ?"Over the next days, you take the shaykh's counsel to heart. The answer comes back: the candidate's family welcomes an approach. The approach is made the proper way — to your family and your wali, with the shaykh's help. Trust can keep growing while you wait; waiting is never a failure."
+    :"Over the next days, you take the shaykh's counsel to heart. The answer comes back: the candidate's family welcomes an approach. The approach is made the proper way — to her family and her wali, with the shaykh's help. Trust can keep growing while you wait; waiting is never a failure."),[{t:"Visit the family",fn:()=>{closeDlg(); familyMeeting();}},{t:"Not yet",fn:closeDlg,alt:true}]);
 }
 function familyMeeting(){
   if(G.marriage.stage!=="opened"){ toast("The family meeting comes after istikhara opens the path — ask the shaykh for marriage advice first."); return; }
   const k=G.marriage.candidate, info=NPCINFO[k];
   const opts=[];
-  if(G.trust[k].v>=9) opts.push({t:"The family agrees",fn:()=>{ closeDlg(); G.marriage.stage="mahr"; completeTask("familymeeting"); showDlg("The family agrees","🏠","Tea, questions, honesty about work, home and intentions — with the family and the wali present, never the couple alone together. The family agrees, and the path moves to the mahr. "+PH,[{t:"Prepare the mahr",fn:closeDlg}]); updateHUD(); }});
+  if(G.trust[k].v>=9) opts.push({t:"The family agrees",fn:()=>{ closeDlg(); G.marriage.stage="mahr"; completeTask("familymeeting"); showDlg("The family agrees","🏠","Tea, questions, honesty about work, home and intentions — with the family and the wali present, never the couple alone together. The family agrees, and the path moves to the mahr. "+(G.gender==="girl"
+    ?"Imam Yusuf, standing as your wali, gives his agreement — for the marriage contract is not valid except with a wali and two trustworthy witnesses, and they will be gathered at the masjid for the nikah."
+    :"The wali gives his agreement — for the marriage contract is not valid except with a wali and two trustworthy witnesses, and they will be gathered at the masjid for the nikah."),[{t:"Prepare the mahr",fn:closeDlg}]); updateHUD(); }});
   opts.push({t:"Ask for more time",fn:()=>{ closeDlg(); G.marriage.familyAskedMoreTime=true; toast("The candidate asks for more time. The door stays open, and friendship is unharmed — trust can keep growing."); updateHUD(); }});
-  showDlg("A family meeting","🏠","With the shaykh's or Imam Yusuf's help, your interest is conveyed to "+info.name+"'s family and their wali. Tea, questions, honesty about work, home and intentions — held with family present, never alone together. "+PH+(G.trust[k].v>=9?"":"<br><br>(Trust is still growing — the family would like a little more time. Keep visiting; the door stays open.)"),opts);
+  showDlg("A family meeting","🏠","With the shaykh's or Imam Yusuf's help, your interest is conveyed to "+info.name+"'s family and their wali. Tea, questions, honesty about work, home and intentions — held with family present, never alone together. "+(G.gender==="girl"
+    ?"You have no wali in the valley — no father, grandfather, or brother here. When a woman has no wali from her family, the role falls to the authority of the town — so Imam Yusuf stands as your wali. The mahr is discussed openly — there is no minimum or maximum limit to it, and it belongs to you."
+    :"The mahr is discussed openly — there is no minimum or maximum limit to it, and it belongs to her.")+(G.trust[k].v>=9?"":"<br><br>(Trust is still growing — the family would like a little more time. Keep visiting; the door stays open.)"),opts);
 }
 function chooseMahr(choice){
   if(G.marriage.stage!=="mahr"){ toast("The mahr comes after the family agrees."); return; }
@@ -2167,13 +2208,15 @@ function nikah(){
   if(G.marriage.stage!=="nikah"){ toast("The nikah comes after the mahr is ready."); return; }
   if(!G.bundles.carpet.done){ showDlg("The nikah waits","🕌","The family asks to restore the prayer hall first — the carpet bundle must be complete before the nikah can be held at the restored masjid.",[{t:"See the bundles",fn:()=>{closeDlg();openJournal("bundles");}},{t:"Not yet",fn:closeDlg,alt:true}]); return; }
   const friends=Object.keys(NPCINFO).filter(k=>G.trust[k]&&G.trust[k].v>=5);
-  showDlg("The nikah","🕌","The nikah, held at the restored masjid — the wali, witnesses, the imam, and the whole community you have befriended. "+friends.length+" friends at 5 hearts or more are there, so the hall is full of familiar faces. It is the game's biggest gathering before Eid. "+PH,[{t:"Hold the nikah",fn:()=>{ closeDlg(); G.marriage.stage="walimah"; G.marriage.walimahDishes=0; completeTask("nikah"); toast("🕌 The nikah is held — now the walimah. Cook 2 feast dishes in the community kitchen."); updateHUD(); }}]);
+  showDlg("The nikah","🕌","The nikah, held at the restored masjid — the wali, witnesses, the imam, and the whole community you have befriended. "+friends.length+" friends at 5 hearts or more are there, so the hall is full of familiar faces. It is the game's biggest gathering before Eid. "+(G.gender==="girl"
+    ?"Imam Yusuf, your wali in this town, speaks the offer on your behalf, and he speaks his acceptance — the two in the same sitting, the mahr named aloud, and the two witnesses bear witness to it. With that, the contract is complete."
+    :"Her wali speaks the offer, and you speak your acceptance — the two in the same sitting, the mahr named aloud, and the two witnesses bear witness to it. With that, the contract is complete."),[{t:"Hold the nikah",fn:()=>{ closeDlg(); G.marriage.stage="walimah"; G.marriage.walimahDishes=0; completeTask("nikah"); toast("🕌 The nikah is held — now the walimah. Cook 2 feast dishes in the community kitchen."); updateHUD(); }}]);
 }
 function walimahScene(){
   if(G.marriage.stage!=="walimah"){ toast("The walimah comes after the nikah."); return; }
   if(G.marriage.walimahDishes<2){ toast("The walimah needs 2 feast dishes cooked in the community kitchen first ("+G.marriage.walimahDishes+"/2 so far)."); return; }
   const k=G.marriage.candidate;
-  showDlg("The walimah","🍲","Hassan, Khadijah and the kitchen host the walimah feast in the courtyard. You cooked the feast dishes yourself — feeding the neighbourhood that fed this story. "+PH,[{t:"Celebrate with everyone",fn:()=>{
+  showDlg("The walimah","🍲","Hassan, Khadijah and the kitchen host the walimah feast in the courtyard. You cooked the feast dishes yourself — feeding the neighbourhood that fed this story. The walimah — the wedding feast — is recommended, and those called to it answer its call unless they have a valid excuse. And it is kept free of what is impermissible — no music, no free-mixing — only food, family, and the neighbours you have come to love.",[{t:"Celebrate with everyone",fn:()=>{
     closeDlg();
     G.spouse=k; G.marriage.stage="married"; G.marriage.marriedDay=totalDay();
     completeTask("walimah"); completeTask("marry8");
@@ -2278,7 +2321,7 @@ function checkChildArrival(){
   } else return;
   G.marriage.awaitingChild=true;
   const n=G.children.length+1;
-  showDlg("Zaynab visits","🤱","Zaynab the midwife visits, and the whole neighbourhood will come with food. A child is coming — the household grows. "+PH+"<br><br>Choose together: is it a boy or a girl?",[
+  showDlg("Zaynab visits","🤱","Zaynab the midwife visits, and the whole neighbourhood will come with food. A child is coming — the household grows. On the seventh day comes the ^aqiqah — the animal slaughtered for the newborn: two sheep or goats for a boy, one for a girl, and the poor and needy are fed from it. Zaynab will guide the household through it.<br><br>Choose together: is it a boy or a girl?",[
     {t:"A boy",fn:()=>{ closeDlg(); arriveChildPickName("boy"); }},
     {t:"A girl",fn:()=>{ closeDlg(); arriveChildPickName("girl"); }},
   ]);
@@ -2371,7 +2414,7 @@ function sleep(auto){
   const ramadan = isRamadan();
   // a fresh letter arrives at the mailbox most mornings (see makeMorningMail)
   makeMorningMail();
-  if(currentAct()===5&&G.day%5===0){ const hajjSenders=["salim","khalid","tariq"]; const who=hajjSenders[totalDay()%hajjSenders.length]; G.mailInbox.push({from:who, text:"A letter from "+NPCINFO[who].name+", travelling for Hajj — [PLACEHOLDER — Hajj-season letter wording awaits Hannah's Drive/AICP sources.]", gift:null}); completeTask("hajjletter"); }
+  if(currentAct()===5&&G.day%5===0){ const hajjSenders=["salim","khalid","tariq"]; const who=hajjSenders[totalDay()%hajjSenders.length]; G.mailInbox.push({from:who, text:"A letter from "+NPCINFO[who].name+", travelling for Hajj — 'We entered ihram at the meeqat, and the talbiyah is on every tongue: Labbayk Allahumma Labbayk. Ahead of us: the standing at ^Arafat, tawaf around the Ka^bah, sa^y between Safa and Marwah, and the stoning at the jamarat. Remember us in your du^a', as we remember the valley in ours.'", gift:null}); completeTask("hajjletter"); }
   // forage + wood regrow each morning
   for(const k in G.forage) if(G.forage[k].day!==totalDay()) G.forage[k].taken=false;
   for(const id in forageSpr) if(forageSpr[id]) forageSpr[id].setVisible(true);
@@ -2544,7 +2587,7 @@ function finishCook(){
 document.getElementById("btnStir").onclick=stirCook;
 document.getElementById("btnCookClose").onclick=closeCook;
 document.getElementById("btnCookLeave").onclick=closeCook;
-/* ---- Hunting + zabiha (step-by-step sequence; wording is placeholder) ---- */
+/* ---- Hunting + zabiha (the ordered-tap sequence, in the shaykh's taught order) ---- */
 let huntAnim=null, huntPos=0, huntDir=1;
 function openHunt(){
   paused=true;
@@ -2585,12 +2628,47 @@ function aimHunt(){
     setTimeout(()=>{ document.getElementById("huntGame").style.display="none"; document.getElementById("huntStartRow").style.display="flex"; },1200);
   }
 }
+/* The hunt's zabiha: the three actions are shown together, named by what they are (never
+   numbered), and the player taps them in the order the shaykh taught. A wrong tap re-teaches
+   and restarts the sequence; only the taught order finishes the hunt. */
+const HUNT_ACTIONS=[
+  "Face the qiblah, and say: Bismillah",
+  "Make the cuts — the windpipe, the esophagus, and the two jugular veins",
+  "Send salah upon the Prophet ﷺ, say the takbir, and make du^a' for Allah to accept it",
+];
+let huntStep=0;
 function startZabiha(){
   G.huntCount++;
-  const steps=[1,2,3].map(n=>({b:"Step "+n+" — "+PH, choices:[1,2,3].map(m=>({t:"Step "+m+" — "+PH, ok:(m===n)}))}));
-  runSequence("Zabiha — step by step", steps,
-    ()=>{ G.inv.venison++; addSkill("Foraging",6); toast("🦌 Done with care — the meat is halal and goes to the kitchen."); updateHUD(); },
-    ()=>{ G.inv.meat_spoiled++; toast("That step was not done rightly — this meat cannot be used. Ask the shaykh again and try once more."); updateHUD(); });
+  huntStep=0; seqState=null;
+  document.getElementById("ovCounsel").classList.remove("open");
+  document.getElementById("ovSeq").classList.add("open"); paused=true;
+  renderHuntStep("The deer is down. Now the zabiha — tap each action in the order the shaykh taught you.");
+}
+function renderHuntStep(msg){
+  document.getElementById("seqTitle").textContent="Zabiha — step by step";
+  document.getElementById("seqStep").textContent="In the order the shaykh taught — "+huntStep+" of 3 done";
+  document.getElementById("seqBody").textContent=msg;
+  const box=document.getElementById("seqOpts"); box.innerHTML="";
+  [1,2,0].forEach(ai=>{ /* fixed display order — deliberately not the taught order */
+    const b=document.createElement("button"); b.textContent=HUNT_ACTIONS[ai];
+    if(ai<huntStep){ b.disabled=true; b.style.opacity=".45"; }
+    b.onclick=()=>tapHuntAction(ai);
+    box.appendChild(b);
+  });
+}
+function tapHuntAction(ai){
+  if(ai!==huntStep){
+    huntStep=0;
+    renderHuntStep("Not in that order — the shaykh taught: first face the qiblah and say Bismillah… Begin again, in the order he taught.");
+    return;
+  }
+  huntStep++;
+  if(huntStep>=HUNT_ACTIONS.length){
+    document.getElementById("ovSeq").classList.remove("open"); if(G.started)paused=false;
+    G.inv.venison++; addSkill("Foraging",6); toast("🦌 Done with care — the meat is halal and goes to the kitchen."); updateHUD();
+  } else {
+    renderHuntStep("✓ Done, in its place. What comes next, in the shaykh's order?");
+  }
 }
 document.getElementById("btnAim").onclick=aimHunt;
 document.getElementById("btnHuntStart").onclick=startHunt;
@@ -2612,14 +2690,14 @@ function eidFitrScene(){
   Object.keys(NPCINFO).forEach(k=>{ if(G.met[k]&&G.trust[k]) G.trust[k].v=Math.min(10,G.trust[k].v+0.2); });
   completeTask("festival1");
   const reflection=(G.year>1||G.endingShown);
-  showDlg("Eid al-Fitr 🌙","🌙","Eid al-Fitr in the courtyard — everyone you helped is there, with sweets and visiting. [PLACEHOLDER — Eid al-Fitr scene wording awaits Hannah's Drive/AICP sources.]"+(reflection?"<br><br><b>Yearly reflection:</b> "+yearSummary()+".<br>Choose a focus for the new year on the noticeboard — the garden, the library, the youth, guests, or family.":""),[{t:"Celebrate with everyone",fn:closeDlg}]);
+  showDlg("Eid al-Fitr 🌙","🌙","Eid al-Fitr in the courtyard — everyone you helped is there, with sweets and visiting. The takbirs began at sunset last night and continued until the imam rose for the Eid prayer. And before the prayer, Zakat al-Fitr was given — one sa^ of the town's staple food for every person. A sa^ is four mudds, and a mudd is what fills two cupped hands — so no household in the valley woke on Eid without food."+(reflection?"<br><br><b>Yearly reflection:</b> "+yearSummary()+".<br>Choose a focus for the new year on the noticeboard — the garden, the library, the youth, guests, or family.":""),[{t:"Celebrate with everyone",fn:closeDlg}]);
 }
 function checkFestivals(){
-  if(G.month===2&&G.day===12&&!G.festivalsDone["mawlid"+G.year]){ G.festivalsDone["mawlid"+G.year]=true; festivalScene("Mawlid Gathering","🌙","Rabi' al-Awwal, day 12 — the masjid gathers for remembrance and food. [PLACEHOLDER — Mawlid gathering wording awaits Hannah's Drive/AICP sources.]",["yusuf","abdullah","safiyyah","maryam"]); return; }
+  if(G.month===2&&G.day===12&&!G.festivalsDone["mawlid"+G.year]){ G.festivalsDone["mawlid"+G.year]=true; festivalScene("Mawlid Gathering","🌙","Rabi' al-Awwal, day 12 — the masjid gathers for remembrance and food. The Mawlid is the celebration of the birth of the Prophet Muhammad ﷺ. The poor are fed, the Qur'an is recited, Islamic praises are chanted, the story of his birth is told, and feasts are prepared for family and friends.<br><br>Some say this gathering is a bid^ah — an innovation of misguidance — because it was not done in the Prophet's time ﷺ. But there are two kinds of innovation: the bad, which contradicts the Book of Allah and the Sunnah — and the good, bid^ah hasanah, which agrees with them. Yahya Ibn Ya^mar added the dots to the letters of the Qur'aan long after the Prophet's death ﷺ, so the people could read it aright — and that was a good innovation. This gathering is of the same kind: it joins people upon feeding the poor, recitation, praise, and the Prophet's story — so it is bid^ah hasanah, not misguidance.",["yusuf","abdullah","safiyyah","maryam"]); return; }
   if(G.month===eidFitrMonth(G.year)&&G.day===1&&!G.festivalsDone["fitr"+G.year]){ G.festivalsDone["fitr"+G.year]=true; eidFitrScene(); return; }
   if(G.month===11&&G.day===10&&!G.festivalsDone["adha"+G.year]){ G.festivalsDone["adha"+G.year]=true; qurbaniScene(); return; }
   if(G.day===7&&currentAct()>=2&&!G.festivalsDone["meal"+G.year+"-"+G.month]){ G.festivalsDone["meal"+G.year+"-"+G.month]=true; festivalScene("Communal Courtyard Meal","🍲",G.bundles.communityHall.done&&[0,1,2].includes(G.month)?"The community hall is warm in the winter months — the courtyard meal moves indoors, with room for everyone.":"The courtyard fills with cooking pots and neighbours. Everyone who attends shares a little trust.",Object.keys(NPCINFO)); return; }
-  if(G.day===20&&!G.festivalsDone["story"+G.year+"-"+G.month]){ G.festivalsDone["story"+G.year+"-"+G.month]=true; festivalScene("Storytelling Evening","📖",G.generation.maryamHosts?"Maryam (young) hosts the storytelling evening now, telling the old stories the way Hajja Safiyyah taught her. [PLACEHOLDER — storytelling content awaits Hannah's sources.]":"At Hajja Safiyyah's home, the neighbourhood gathers to hear the valley's history. [PLACEHOLDER — storytelling content awaits Hannah's sources.]",G.generation.maryamHosts?["maryam_y","layla","abu_omar"]:["safiyyah","layla","maryam_y","abu_omar"]); return; }
+  if(G.day===20&&!G.festivalsDone["story"+G.year+"-"+G.month]){ G.festivalsDone["story"+G.year+"-"+G.month]=true; festivalScene("Storytelling Evening","📖",G.generation.maryamHosts?"Maryam (young) hosts the storytelling evening now, telling the old stories the way Hajja Safiyyah taught her. Tonight she tells how the valley's first families raised the masjid stone by stone — the first story Hajja Safiyyah ever taught her.":"At Hajja Safiyyah's home, the neighbourhood gathers to hear the valley's history. Tonight she tells how the valley's first families raised the masjid stone by stone — and how it fell quiet, and waited for someone to come home and raise it again.",G.generation.maryamHosts?["maryam_y","layla","abu_omar"]:["safiyyah","layla","maryam_y","abu_omar"]); return; }
   if(isMarketDay()){ banner("🧺 Market day — best prices at the stall today (+10% when you sell)."); }
 }
 /* ---- Qurbani (10 Dhul-Hijjah) ---- */
@@ -2633,10 +2711,10 @@ function qurbaniScene(){
   if(readyGoat) opts.push({t:"Offer your goat for qurbani",fn:()=>{ closeDlg(); doQurbani("goat"); }});
   opts.push({t:"Help distribute the community qurbani",fn:()=>{ closeDlg(); G.qurbaniDone[G.year]=true; if(G.trust.zaynab)G.trust.zaynab.v=Math.min(10,G.trust.zaynab.v+0.3); toast("🥩 You help carry the qurbani meat to families on Zaynab's list — sadaqah, shared with the neighbourhood."); updateHUD(); }});
   opts.push({t:"Attend the gathering",fn:closeDlg,alt:true});
-  showDlg("Eid al-Adha & Qurbani","🐑","10 Dhul-Hijjah — the shared qurbani. The meat is divided: part for the neighbourhood, part for families in need on Zaynab's list. [PLACEHOLDER — qurbani conditions, including which animals are suitable, await Hannah's Drive/AICP sources.]"+(canOffer?"":"<br><br>(You have no sheep or goat with enough friendship yet — a suitable animal needs friendship 5 and the zabiha lesson. You can still help distribute.)"),opts);
+  showDlg("Eid al-Adha & Qurbani","🐑","10 Dhul-Hijjah — the shared qurbani. The meat is divided: part for the neighbourhood, part for families in need on Zaynab's list. A sheep of one year or a goat of two years fulfills it — sound, with no blemish in its eye, not crippled, not clearly sick, and no cut ear or tail. The meat is shared, and none of it is sold."+(canOffer?"":"<br><br>(You have no sheep or goat with enough friendship yet — a suitable animal needs friendship 5 and the zabiha lesson. You can still help distribute.)"),opts);
 }
 function doQurbani(animal){
-  runSequence("Qurbani — step by step",[{b:"Step 1 — "+PH},{b:"Step 2 — "+PH},{b:"Step 3 — "+PH}],()=>{
+  runSequence("Qurbani — step by step",[{b:"Your animal is sound and of age — a sheep that is a year old, or a goat that is two. Four animals are not accepted: one with a blemish in its eye, one clearly crippled, one clearly sick, and one that does not eat well from sickness. The castrated animal and the broken-horned are accepted."},{b:"The time is right: the slaughter runs from the Eid prayer until the setting of the sun on the last day of Tashriq."},{b:"You slaughter it the way the shaykh taught you: you say 'Bismillah,' send salah upon the Prophet ﷺ, face the qiblah, say the takbir, and make du^a' for Allah to accept it. Nothing of it is sold. The poor and needy are fed from it — and you may eat from your voluntary qurbani."}],()=>{
     G.offered[animal]=true; G.qurbaniDone[G.year]=animal;
     ["yusuf","maryam","zaynab"].forEach(k=>{ if(G.trust[k]) G.trust[k].v=Math.min(10,G.trust[k].v+0.5); });
     toast("🐑 The qurbani is done with care — part to the neighbourhood, part to families in need on Zaynab's list."); updateHUD();
@@ -2647,7 +2725,7 @@ function checkFinale(){
   if(!G.bundles.dome.done||G.finaleYear===G.year) return;
   if(!isRamadan()||G.day<19) return;
   G.finaleYear=G.year;
-  showDlg("The Dome Glows 🌙","🕌","The last ten nights of Ramadan — the dome is restored, and the masjid glows: string lights and lanterns over the courtyard. [PLACEHOLDER — Ramadan finale scene wording awaits Hannah's Drive/AICP sources.]",[{t:"Stand in the light",fn:()=>{ closeDlg(); if(typeof stringLightsSpr!=="undefined"&&stringLightsSpr) stringLightsSpr.setVisible(true); banner("🌙 The masjid glows — string lights and lanterns over the courtyard."); }}]);
+  showDlg("The Dome Glows 🌙","🕌","The last ten nights of Ramadan — the dome is restored, and the masjid glows: string lights and lanterns over the courtyard. These are the last ten nights of Ramadan. The people of the valley fill them with prayer and du^a', and some dwell in the masjid in i^tikaf, staying for worship — seeking Laylat al-Qadr, the Night of Decree.",[{t:"Stand in the light",fn:()=>{ closeDlg(); if(typeof stringLightsSpr!=="undefined"&&stringLightsSpr) stringLightsSpr.setVisible(true); banner("🌙 The masjid glows — string lights and lanterns over the courtyard."); }}]);
 }
 /* ---- The Year One ending (never locks anything) ---- */
 function allBundlesDone(){ return ["carpet","cistern","glasshouse","wall","wudu","minaret","dome"].every(k=>G.bundles[k]&&G.bundles[k].done); }
@@ -2715,10 +2793,39 @@ function pressTile(i){
   }
 }
 function closeTile(){ clearTimeout(tileAnim); document.getElementById("ovTile").classList.remove("open"); if(G.started)paused=false; }
-/* ---- Study circle (Idris) ---- */
+/* ---- Study circle (Idris) — teach, then type the answer ---- */
 function studyCircle(){
   const q=STUDY_QUESTIONS[G.studyAnswers%STUDY_QUESTIONS.length];
-  showDlg("Study Circle — Idris","📖",q.q,q.opts.map((o,i)=>({t:o,fn:()=>{ closeDlg(); if(i===q.ok){ G.studyAnswers++; if(G.trust.idris)G.trust.idris.v=Math.min(10,G.trust.idris.v+0.2); toast("📖 Answered with care — Knowledge grows. ("+knowledgeCount()+" duas & answers)"); } else { toast("📖 Not quite — Idris smiles kindly. The answer is in the sources; ask again tomorrow."); } updateHUD(); }})).concat([{t:"Not now",fn:closeDlg,alt:true}]));
+  studyTeach(q,false);
+}
+function studyTeach(q,again){
+  showDlg("Study Circle — Idris","📖",(again?"Idris teaches it once more, kindly:<br><br>":"Idris teaches first, then he will ask:<br><br>")+"<b>"+q.teach+"</b>",[
+    {t:"Answer the question",fn:()=>studyAsk(q)},
+    {t:"Not now",fn:closeDlg,alt:true}]);
+}
+function studyAsk(q){
+  showDlg("Study Circle — Idris","📖",q.ask+"<br><br><span class='note'>Type your answer in the box below, then press Answer.</span>",[
+    {t:"Answer",fn:()=>{
+      const inp=document.getElementById("studyInput");
+      const v=normAnswer(inp&&inp.value);
+      if(q.accept.some(a=>normAnswer(a)===v)){
+        closeDlg(); G.studyAnswers++;
+        if(G.trust.idris)G.trust.idris.v=Math.min(10,G.trust.idris.v+0.2);
+        toast("📖 Answered with care — Knowledge grows. ("+knowledgeCount()+" duas & answers)");
+      } else {
+        toast("📖 Not quite — Idris teaches it again, gently. Listen, then try once more.");
+        studyTeach(q,true);
+      }
+      updateHUD();
+    }},
+    {t:"I don't know — teach me again",fn:()=>studyTeach(q,true),alt:true},
+    {t:"Not now",fn:closeDlg,alt:true}]);
+  const d=document.getElementById("dlg");
+  const inp=document.createElement("input"); inp.id="studyInput"; inp.type="text"; inp.placeholder="Type your answer…";
+  inp.style.cssText="width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:9px;font-size:16px;margin-top:8px;background:var(--card);color:var(--ink)";
+  inp.addEventListener("keydown",e=>{ e.stopPropagation(); if(e.key==="Enter"){ e.preventDefault(); const b=d.querySelector(".dlgopts button"); if(b)b.click(); } });
+  d.appendChild(inp);
+  setTimeout(()=>{ try{ inp.focus(); }catch(e){} },50);
 }
 /* ---- Per-neighbour quests (deterministic hand-ins) ---- */
 function questOptions(k){
@@ -2777,13 +2884,13 @@ function talkWudu(){ showDlg("Wudu Area","💧", G.bundles.wudu.done?"Clear wate
 function talkLibrary(){ showDlg("Library","📚", G.bundles.wudu.done?"Shelves full — children read in the corner, and the skill books are yours to study (see the Skills tab).":"Empty shelves, waiting for books. Restore the wudu area and library through its bundle.",[{t:"See the bundles",fn:()=>{closeDlg();openJournal("bundles");}},{t:"Browse quietly",fn:closeDlg,alt:true}]); }
 function talkMinaret(){
   if(!G.bundles.minaret.done){ showDlg("Minaret","🕌","The minaret leans a little, waiting for repair. Its bundle asks for stone, lime, coins, clay, wood and wool — any 4 of 6.",[{t:"See the bundles",fn:()=>{closeDlg();openJournal("bundles");}},{t:"Step back",fn:closeDlg,alt:true}]); return; }
-  if(!G.minaretRoomOpened&&(G.trust.hamza.v>=5||G.trust.bilal.v>=5)){ showDlg("The sealed minaret room","🕌","Behind the repaired minaret, a small sealed room — forgotten for years. [PLACEHOLDER — sealed minaret room scene wording awaits Hannah's Drive/AICP sources.]",[{t:"Open the room",fn:()=>{ closeDlg(); G.minaretRoomOpened=true; G.inv.old_photo=(G.inv.old_photo||0)+1; completeTask("minaretroom"); toast("📷 Inside: an old photo of the masjid's founders — for the Archive."); updateHUD(); }},{t:"Not yet",fn:closeDlg,alt:true}]); return; }
+  if(!G.minaretRoomOpened&&(G.trust.hamza.v>=5||G.trust.bilal.v>=5)){ showDlg("The sealed minaret room","🕌","Behind the repaired minaret, a small sealed room — forgotten for years.",[{t:"Open the room",fn:()=>{ closeDlg(); G.minaretRoomOpened=true; G.inv.old_photo=(G.inv.old_photo||0)+1; completeTask("minaretroom"); toast("📷 Inside: an old photo of the masjid's founders — for the Archive."); updateHUD(); }},{t:"Not yet",fn:closeDlg,alt:true}]); return; }
   showDlg("Minaret Lookout","🕌","From the top you can see the whole valley — the masjid, the river, the woods, the kitchen smoke. Everyone is where they should be.",[{t:"Open the valley map",fn:()=>{closeDlg(); toggleOverlay("ovMap"); renderMapNPCs();}},{t:"Climb back down",fn:closeDlg,alt:true}]);
 }
 function talkMasjid(){
   const ramadan=isRamadan();
-  if(ramadan&&G.day===27){ showDlg("Laylat al-Qadr","🌙","The prayer hall is quiet tonight — lamps low, the whole valley still. A special night, kept simply. [PLACEHOLDER — Laylat al-Qadr scene wording awaits Hannah's Drive/AICP sources.]",[{t:"Sit quietly",fn:()=>{closeDlg(); toast("🌙 A quiet night. The valley feels close.");}},{t:"Step back out",fn:closeDlg,alt:true}]); return; }
-  if(ramadan&&G.hour>=prayerTimesFor(G.month).isha){ showDlg("Taraweeh","🌙","The prayer hall fills after Isha. [PLACEHOLDER — Taraweeh gathering wording awaits Hannah's Drive/AICP sources.]",[{t:"Join the gathering",fn:()=>{closeDlg(); toast("🌙 Taraweeh — the hall is full.");}},{t:"Step back out",fn:closeDlg,alt:true}]); return; }
+  if(ramadan&&G.day===27){ showDlg("Laylat al-Qadr","🌙","The prayer hall is quiet tonight — lamps low, the whole valley still. A special night, kept simply.",[{t:"Sit quietly",fn:()=>{closeDlg(); toast("🌙 A quiet night. The valley feels close.");}},{t:"Step back out",fn:closeDlg,alt:true}]); return; }
+  if(ramadan&&G.hour>=prayerTimesFor(G.month).isha){ showDlg("Taraweeh","🌙","The prayer hall fills after Isha.",[{t:"Join the gathering",fn:()=>{closeDlg(); toast("🌙 Taraweeh — the hall is full.");}},{t:"Step back out",fn:closeDlg,alt:true}]); return; }
   showDlg("The Masjid","🕌", G.bundles.carpet.done?"The new carpet is soft underfoot, and the hall smells of clean stone.":"The prayer hall waits — its carpet bundle is on the board by the door.",[{t:"Sit a while (+5 energy)",fn:()=>{closeDlg(); G.energy=Math.min(100,G.energy+5); updateHUD(); toast("🕌 A few still minutes. Energy +5.");}},{t:"Step back out",fn:closeDlg,alt:true}]);
 }
 function useShortcut(from){
@@ -2878,8 +2985,11 @@ function renderJournal(tab){
       return "<div class='task'><b>"+r.emoji+" "+r.name+"</b><p>"+(has?("Needs: "+Object.entries(r.needs).map(([ik,iv])=>ik+" ×"+iv).join(", ")+" · restores "+r.energy+" energy · sells for 🪙 "+r.sell):("Locked — "+NPCINFO[r.teacher].name+" teaches it at "+r.at+" hearts."))+"</p></div>"; }).join("");
   }
   if(tab==="duas"){
-    B.innerHTML="<p class='note'>Duas and dhikr learned from the imam and the shaykh. All wording comes from Hannah's Drive / AICP sources only — anything not yet supplied stays a clearly marked placeholder.</p>"
-    +(G.duasLearned.length?G.duasLearned.map(d=>"<div class='task'><b>📖 Learned — "+MONTHS[0]+" "+d.day+"</b><p>"+d.name+"</p></div>").join(""):"<p class='note'>Nothing learned yet — visit Shaykh Abdullah and ask to learn a dhikr or duaa.</p>");
+    B.innerHTML="<p class='note'>Duas and dhikr learned from the imam and the shaykh. All wording comes from Hannah's Drive / AICP sources only.</p>"
+    +(G.duasLearned.length?G.duasLearned.map(d=>{ const dua=DUAS[(d.slot||0)-1];
+      return "<div class='task'><b>📖 "+(dua?dua.name:d.name)+"</b><p>Learned — "+MONTHS[0]+" "+d.day+"</p>"
+      +(dua?"<p dir='rtl' lang='ar' style='font-size:19px;line-height:1.9'>"+dua.ar+"</p><p>"+dua.tr+"</p><p>"+dua.meaning+"</p>":"")
+      +"</div>"; }).join(""):"<p class='note'>Nothing learned yet — visit Shaykh Abdullah and ask to learn a dhikr or duaa.</p>");
   }
   if(tab==="archive"){ const donatable=["tile_fragment","founders_letter","old_photo","pressed_flower"]; B.innerHTML="<p><b>Masjid Archive</b> — "+G.archiveItems.length+" item(s) donated. Aisha and Idris catalogue every donation; donations unlock trust and coins.</p>"+(G.archiveItems.length?("<p class='note'>In the collection: "+G.archiveItems.map(i=>ITEM_NAMES[i]||i).join(", ")+"</p>"):"<p class='note'>Nothing donated yet.</p>")+donatable.map(it=>{ const have=G.inv[it]||0; const rw=ARCHIVE_REWARDS[it]; return "<div class='task'><b>"+(ITEM_NAMES[it]||it)+"</b><p>You hold "+have+" · Reward: "+(rw.trust?("+"+rw.trust[1]+" trust with "+NPCINFO[rw.trust[0]].name):"")+(rw.coins?" +🪙 "+rw.coins:"")+"</p>"+(have>0?"<button data-arch='"+it+"' style='background:var(--gold);border:0;border-radius:8px;padding:8px 13px;font-weight:800'>Donate 1</button>":"<span class='note'>Earn it first — tile fragments come from Hamza's tile game, founders' letters from Hajja Safiyyah, the old photo from the sealed minaret room, pressed flowers from Aisha.</span>")+"</div>"; }).join(""); B.querySelectorAll("button[data-arch]").forEach(btn=>btn.onclick=()=>donateArchive(btn.dataset.arch));
     /* ---- Phase D part 2: library catalogue — one dedicated restored book per townsperson ---- */
@@ -3140,10 +3250,21 @@ if(new URLSearchParams(location.search).get("selftest")==="1"){
       document.querySelector("#dlg .dlgopts button").click();
       await sleepMs(120);
       for(let i=0;i<3;i++){ const b=document.querySelector("#seqOpts button"); if(b)b.click(); await sleepMs(80); }
-      log(G.zabihaLearned===true&&G.tasks.find(t=>t.id==="zabiha").done,"counsel: fatwa on zabiha learned (placeholder wording), hunting unlocked");
+      log(G.zabihaLearned===true&&G.tasks.find(t=>t.id==="zabiha").done,"counsel: fatwa on zabiha learned with the locked wording, hunting unlocked");
       openCounsel(); document.getElementById("btnCounselDua").click();
       for(let i=0;i<2;i++){ const b=document.querySelector("#seqOpts button"); if(b)b.click(); await sleepMs(80); }
-      log(G.duasLearned.length>=1&&G.duasLearned[0].name.includes("PLACEHOLDER"),"counsel: dhikr learned as a marked PLACEHOLDER in the Book of duas");
+      log(G.duasLearned.length>=1&&G.duasLearned[0].name==="Bismillahil-ladhi la yadurru","counsel: first dhikr learned with its locked wording (name, Arabic, transliteration, meaning) in the Book of duas");
+      // ---- Study circle: teach-then-type (no multiple choice) ----
+      const sa0=G.studyAnswers;
+      studyCircle();
+      let ab=[...document.querySelectorAll("#dlg .dlgopts button")].find(b=>b.textContent==="Answer the question"); if(ab)ab.click(); await sleepMs(80);
+      let inp=document.getElementById("studyInput"); if(inp)inp.value="not the answer";
+      let ansB=document.querySelector("#dlg .dlgopts button"); if(ansB)ansB.click(); await sleepMs(80);
+      const wrongOk=G.studyAnswers===sa0&&document.getElementById("dlg").textContent.includes("Allaah is Eternal");
+      ab=[...document.querySelectorAll("#dlg .dlgopts button")].find(b=>b.textContent==="Answer the question"); if(ab)ab.click(); await sleepMs(80);
+      inp=document.getElementById("studyInput"); if(inp)inp.value="  QIDAM!! ";
+      ansB=document.querySelector("#dlg .dlgopts button"); if(ansB)ansB.click(); await sleepMs(80);
+      log(wrongOk&&G.studyAnswers===sa0+1,"study circle: teach-then-type — a wrong answer re-teaches with no penalty, and 'QIDAM!!' is accepted (case, punctuation and transliteration symbols ignored)");
       G.month=0; G.weather="Sunny"; startRiverFishing(); cancelAnimationFrame(fishAnim); fishPos=parseFloat(document.getElementById("fishZone").dataset.l)+5; strikeFish(); await sleepMs(1600);
       log(G.inv.fish_trout>=1&&G.tasks.find(t=>t.id==="riverfish").done,"river fishing: trout caught in season (Fish Guide table), task done");
       G.month=0; useForage("sage"); log(G.inv.herb>=1,"forage: wild sage gathered from its fixed spot");
@@ -3154,11 +3275,10 @@ if(new URLSearchParams(location.search).get("selftest")==="1"){
       log(G.inv.tea>=1&&G.tasks.find(t=>t.id==="cook1").done,"cooking: Mint Tea cooked in 3 timed rounds (skill, not luck), task done");
       const eatBtn=document.querySelector("#dlg .dlgopts button"); if(eatBtn)eatBtn.click();
       openHunt(); document.getElementById("btnHuntStart").click(); cancelAnimationFrame(huntAnim); huntPos=parseFloat(document.getElementById("huntZone").dataset.l)+5; aimHunt(); await sleepMs(1200);
-      let zb=[...document.querySelectorAll("#seqOpts button")].find(b=>!b.textContent.startsWith("Step 1")); if(zb)zb.click(); await sleepMs(120);
-      log(G.inv.meat_spoiled>=1,"zabiha done wrong → meat cannot be used (spoiled, not sold)");
-      openHunt(); document.getElementById("btnHuntStart").click(); cancelAnimationFrame(huntAnim); huntPos=parseFloat(document.getElementById("huntZone").dataset.l)+5; aimHunt(); await sleepMs(1200);
-      for(let i=0;i<3;i++){ const b=[...document.querySelectorAll("#seqOpts button")].find(x=>x.textContent.startsWith("Step "+(i+1))); if(b)b.click(); await sleepMs(80); }
-      log(G.inv.venison>=1,"zabiha done step by step → venison for the kitchen");
+      let zb=[...document.querySelectorAll("#seqOpts button")].find(b=>b.textContent.startsWith("Make the cuts")); if(zb)zb.click(); await sleepMs(120);
+      log(G.inv.venison===0&&document.getElementById("ovSeq").classList.contains("open")&&document.getElementById("seqBody").textContent.includes("the shaykh taught: first face the qiblah"),"zabiha tapped out of order → the shaykh's teaching is shown again and the sequence restarts, no venison yet");
+      for(const pre of ["Face the qiblah","Make the cuts","Send salah"]){ const b=[...document.querySelectorAll("#seqOpts button")].find(x=>x.textContent.startsWith(pre)); if(b)b.click(); await sleepMs(80); }
+      log(G.inv.venison>=1,"zabiha done in the taught order (qiblah & Bismillah → the cuts → salah, takbir, du^a') → venison for the kitchen");
       const giveItems=async(bk,items)=>{ for(const it of items){ let g=0; while(g++<12){ const b=document.querySelector("button[data-b='"+bk+"'][data-n='"+it+"']"); if(!b)break; b.click(); await sleepMs(30); } } };
       G.inv.stone=5; G.inv.clay=4; G.inv.lime=3; G.inv.wood=3;
       openJournal("bundles"); await giveItems("wall",["stone","clay","lime","wood"]);
@@ -3192,9 +3312,9 @@ if(new URLSearchParams(location.search).get("selftest")==="1"){
       log(G.inv.iftar>=1,"Ramadan: iftar plate cooked on the evening of day 27");
       const eb=document.querySelector("#dlg .dlgopts button"); if(eb)eb.click();
       G.day=26; G.hour=20.5; talkMasjid(); const tb=document.querySelector("#dlg .dlgopts button"); if(tb)tb.click();
-      log(true,"Ramadan: Taraweeh gathering scene runs (placeholder wording)");
+      log(true,"Ramadan: Taraweeh gathering scene runs");
       G.day=27; talkMasjid(); const lb=document.querySelector("#dlg .dlgopts button"); if(lb)lb.click();
-      log(true,"Ramadan: Laylat al-Qadr night scene runs (placeholder wording)");
+      log(true,"Ramadan: Laylat al-Qadr night scene runs");
       G.trust.salim.last=totalDay()-8; const sv=G.trust.salim.v; sleep();
       log(G.trust.salim.v<sv&&Math.abs((sv-G.trust.salim.v)-0.1)<0.01,"neglect: a week without a visit cools trust by ~1% (0.1 hearts)");
       // ---- Phase C ----
@@ -3241,7 +3361,7 @@ if(new URLSearchParams(location.search).get("selftest")==="1"){
       G.professions.Farming.l5=null; G.day=6; G.month=0; sleep();
       log(MV.isMarketDay()===true&&MV.sellPrice("mint",14)===15,"market day: every 7th day, sell prices +10% (mint 14 → 15)");
       G.month=2; G.day=11; G.lastAct=2; sleep();
-      log(G.festivalsDone["mawlid1"]===true&&document.getElementById("dlg").textContent.includes("Mawlid"),"festival: Mawlid gathering on Rabi' al-Awwal 12 (placeholder wording)");
+      log(G.festivalsDone["mawlid1"]===true&&document.getElementById("dlg").textContent.includes("Mawlid"),"festival: Mawlid gathering on Rabi' al-Awwal 12, with the locked wording and the bid^ah hasanah teaching");
       closeDlg(); G.month=3; G.day=6; G.lastAct=2; sleep();
       log(G.festivalsDone["meal1-3"]===true,"festival: communal courtyard meal on day 7 of the month");
       closeDlg(); G.inv.tile_fragment=1; donateArchive("tile_fragment");
@@ -3285,21 +3405,28 @@ if(new URLSearchParams(location.search).get("selftest")==="1"){
       openCounsel(); MV.startMarriageCounsel("bilal");
       await sleepMs(120);
       for(let i=0;i<3;i++){ const b=document.querySelector("#seqOpts button"); if(b)b.click(); await sleepMs(80); }
-      log(G.marriage.stage==="istikhara"&&G.marriage.candidate==="bilal"&&G.tasks.find(t=>t.id==="counselmarriage").done,"marriage counsel: the shaykh asks who, asks about readiness and means, and advises istikhara (placeholder wording) — stage istikhara, task done");
+      log(G.marriage.stage==="istikhara"&&G.marriage.candidate==="bilal"&&G.tasks.find(t=>t.id==="counselmarriage").done,"marriage counsel: the shaykh asks who, asks about readiness and means, and advises istikhara (groom wording for a boy character) — stage istikhara, task done");
+      G.gender="girl"; G.marriage.istikharaDay=totalDay()-2; MV.checkIstikhara();
+      const brideOk=document.getElementById("dlg").textContent.includes("The days pass")&&document.getElementById("dlg").textContent.includes("to your family and your wali");
+      closeDlg(); G.gender="boy"; G.marriage.stage="istikhara";
+      log(brideOk,"gender branch: for a bride the waiting scene is titled 'The days pass' and the approach is made to YOUR family and your wali");
       G.marriage.istikharaDay=totalDay()-2; sleep();
       log(G.marriage.stage==="opened"&&G.tasks.find(t=>t.id==="istikhara").done,"istikhara: after two days the path feels opened — the family welcomes an approach; waiting was never a failure");
       closeDlg();
       G.trust.bilal.v=9; MV.familyMeeting();
+      const fmOk=document.getElementById("dlg").textContent.includes("The mahr is discussed openly")&&document.getElementById("dlg").textContent.includes("it belongs to her");
       const fb=document.querySelector("#dlg .dlgopts button"); if(fb)fb.click();
-      log(G.marriage.stage==="mahr"&&G.tasks.find(t=>t.id==="familymeeting").done,"family meeting: with the family and wali present, the family agrees — stage mahr, task done");
+      log(G.marriage.stage==="mahr"&&G.tasks.find(t=>t.id==="familymeeting").done&&fmOk,"family meeting: with the family and wali present, the family agrees — the mahr is discussed openly and belongs to her (groom wording) — stage mahr, task done");
       G.inv.pressed_flower=2; G.coins=200; MV.chooseMahr("book");
       log(G.marriage.mahrReady===true&&G.marriage.stage==="nikah"&&G.inv.pressed_flower===0&&G.tasks.find(t=>t.id==="mahr").done,"mahr: restored book prepared (2 pressed flowers + 10 coins) — stage nikah, task done");
-      MV.nikah(); const nb=document.querySelector("#dlg .dlgopts button"); if(nb)nb.click();
-      log(G.marriage.stage==="walimah"&&G.tasks.find(t=>t.id==="nikah").done,"nikah: held at the restored masjid, attendance counted from 5+ heart friends — stage walimah, task done");
+      MV.nikah(); const nkOk=document.getElementById("dlg").textContent.includes("Her wali speaks the offer, and you speak your acceptance");
+      const nb=document.querySelector("#dlg .dlgopts button"); if(nb)nb.click();
+      log(G.marriage.stage==="walimah"&&G.tasks.find(t=>t.id==="nikah").done&&nkOk,"nikah: held at the restored masjid — her wali speaks the offer, you speak your acceptance, the mahr named aloud, two witnesses (groom wording) — stage walimah, task done");
       for(let d=0;d<2;d++){ G.inv.mint=2; G.inv.honey=1; openCook(); const cb2=[...document.querySelectorAll("#cookRecipes .task button")].find(b=>!b.disabled); if(cb2)cb2.click(); for(let r=0;r<3;r++){ await sleepMs(100); cancelAnimationFrame(cookAnim); cookPos=parseFloat(document.getElementById("cookZone").dataset.l)+5; stirCook(); await sleepMs(1000); } await sleepMs(300); const eb2=document.querySelector("#dlg .dlgopts button"); if(eb2)eb2.click(); }
       log(G.marriage.walimahDishes===2,"walimah: 2 feast dishes cooked through the cooking minigame (timing, not luck)");
-      MV.walimahScene(); const wb=document.querySelector("#dlg .dlgopts button"); if(wb)wb.click();
-      log(G.spouse==="bilal"&&G.marriage.stage==="married"&&G.tasks.find(t=>t.id==="walimah").done,"walimah: Hassan and Khadijah host the feast — Bilal is now your spouse, walimah task done");
+      MV.walimahScene(); const wlOk=document.getElementById("dlg").textContent.includes("answer its call unless they have a valid excuse");
+      const wb=document.querySelector("#dlg .dlgopts button"); if(wb)wb.click();
+      log(G.spouse==="bilal"&&G.marriage.stage==="married"&&G.tasks.find(t=>t.id==="walimah").done&&wlOk,"walimah: Hassan and Khadijah host the feast — the walimah teaching is in the scene — Bilal is now your spouse, walimah task done");
       log(MV.trustCap("bilal")===12&&MV.trustCap("hamza")===10,"spouse trust cap is 12 hearts; everyone else stays capped at 10");
       log(MV.hearts(12).length===12&&MV.hearts(8).length===10&&MV.hearts(11).length===11,"hearts display: 12 hearts for a spouse at 12, 11 at 11, still 10 for everyone else");
       G.inv.wood=5; G.inv.stone=3; G.coins=200; MV.buildHomeUpgrade("kitchen");
@@ -3421,7 +3548,7 @@ if(new URLSearchParams(location.search).get("selftest")==="1"){
       const l2ok=loadGame();
       log(s2ok&&l2ok&&G.generation.laylaGrown===true&&G.mastery.Farming.xp===42&&G.goals.crops===true&&G.catalogue.yusuf===true&&G.endowmentYields===3&&G.orchardPlantedYear===2,"save → load round-trip (v4 part 2): generation, mastery, goals, catalogue, endowment yields and orchard year all restored");
       G.cropsGrown={mint:true,tomato:true,melon:true,saffron:true}; G.recipesCooked={mint_tea:true,tomato_stew:true,herb_tea:true,date_cookies:true,fish_grill:true,iftar_plate:true};
-      G.duasLearned=[1,2,3,4,5,6,7].map(n=>({name:"Dhikr / duaa "+n+" of 7 — "+PH, day:totalDay(), slot:n}));
+      G.duasLearned=[1,2,3,4,5,6,7].map(n=>({name:DUAS[n-1].name, day:totalDay(), slot:n}));
       G.goals.crops=false; MV.checkGoals();
       log(G.goals.crops===true&&G.goals.recipes===true&&G.goals.duas===true&&G.tasks.find(t=>t.id==="goals1").done,"goals: growing every crop, cooking every recipe and learning every duaa complete their goals");
       openJournal("goals");
